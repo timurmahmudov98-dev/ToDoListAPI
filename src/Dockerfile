@@ -3,13 +3,13 @@ FROM golang:1.25-alpine AS builder
 WORKDIR /app
 
 
-# Сначала зависимости — чтобы Docker кэшировал этот слой
+#  зависимости — чтобы Docker кэшировал этот слой
 COPY go.mod go.sum ./
 RUN go mod download
 
 COPY . .
 
-# Статический бинарник под Linux (main.exe из архива не нужен)
+# Статический бинарник под Linux 
 RUN CGO_ENABLED=0 GOOS=linux go build -o /api ./cmd/api
 
 # Этап 2: запуск
