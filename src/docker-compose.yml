@@ -3,16 +3,16 @@ services:
     image: postgres:15-alpine
     container_name: tasks_postgres
     environment:
-      POSTGRES_DB: tasksdb
-      POSTGRES_USER: taskuser
-      POSTGRES_PASSWORD: taskpass
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./sql/init.sql:/docker-entrypoint-initdb.d/init.sql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U taskuser -d tasksdb"]
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -21,8 +21,7 @@ services:
     build: .
     container_name: tasks_api
     environment:
-      # внутри docker-сети хост БД — имя сервиса, а не localhost
-      DATABASE_URL: postgres://taskuser:taskpass@postgres:5432/tasksdb?sslmode=disable
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}?sslmode=disable
       SERVER_PORT: "8080"
     ports:
       - "8080:8080"
@@ -30,5 +29,6 @@ services:
       postgres:
         condition: service_healthy
     restart: unless-stopped
+
 volumes:
   postgres_data:
