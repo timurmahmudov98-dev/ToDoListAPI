@@ -11,7 +11,7 @@ import (
 func main() {
 	databaseURL := os.Getenv("DATABASE_URL")
 	if databaseURL == "" {
-		databaseURL = "postgres://taskuser:taskpass@localhost:5432/tasksdb?sslmode=disable"
+		log.Fatal("DATABASE_URL is not set")
 	}
 
 	serverPort := os.Getenv("SERVER_PORT")
