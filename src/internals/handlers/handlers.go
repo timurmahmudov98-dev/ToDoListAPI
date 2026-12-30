@@ -7,6 +7,7 @@ import (
 	"src/internals/models"
 	"strconv"
 	"strings"
+	"errors"
 )
 
 
@@ -62,6 +63,10 @@ func (h *Handler) GetTask(w http.ResponseWriter, r *http.Request) {
 
 	task, err := h.store.GetByID(id)
 	if err != nil {
+		if errors.Is(err, database.ErrNotFound) {
+			respondWithError(w, http.StatusNotFound, "Задача не найдена!")
+			return
+		}
 		respondWithError(w, http.StatusInternalServerError, err.Error())
 		return
 	}
@@ -114,7 +119,7 @@ func (h *Handler) UpdateTask(w http.ResponseWriter, r *http.Request) {
 
 	task, err := h.store.Update(id, input_task)
 	if err != nil {
-		if strings.Contains(err.Error(), "record not found") {
+		if errors.Is(err, database.ErrNotFound) {
 			respondWithError(w, http.StatusNotFound, "Задача не найдена!")
 			return
 		} else {
@@ -138,7 +143,7 @@ func (h *Handler) DeleteTask(w http.ResponseWriter, r *http.Request) {
 
 	err = h.store.Delete(id)
 	if err != nil {
-		if strings.Contains(err.Error(), "record not found") {
+		if errors.Is(err, database.ErrNotFound) {
 			respondWithError(w, http.StatusNotFound, "Задача не найдена!")
 			return
 		} else {
